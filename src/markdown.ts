@@ -153,15 +153,20 @@ const filters: Filters = {
 
     const indent = bullet.replace(/\S/g, ' ')
     const text = (el.textContent || '').trim().replace(/^/gm, indent)
-    const pre = document.createElement('pre')
-    pre.textContent = text.replace(indent, bullet)
-    return pre
+    const item = document.createElement('div')
+    item.style.whiteSpace = 'pre'
+    item.textContent = text.replace(indent, bullet)
+    return item
   },
   OL(el) {
-    const li = document.createElement('li')
-    li.appendChild(document.createElement('br'))
-    el.append(li)
-    return el
+    // Keep nested list tags until the parent item has processed them.
+    if (el.closest('li')) return el
+
+    // Firefox adds indentation to selected list text. The Markdown markers
+    // and indentation are already part of the generated text.
+    const block = document.createElement('div')
+    block.append(...el.childNodes, document.createElement('br'))
+    return block
   },
   H1(el) {
     const level = parseInt(el.nodeName.slice(1))
