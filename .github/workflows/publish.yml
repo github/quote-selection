@@ -24,4 +24,7 @@ jobs:
       - run: npm version ${TAG_NAME} --git-tag-version=false
         env:
           TAG_NAME: ${{ github.event.release.tag_name }}
+      - run: npm run build
+      - name: Verify package contents
+        run: npm pack --dry-run --json | jq -e '[.[0].files[].path] | index("dist/umd/index.js")'
       - run: npm --ignore-scripts publish --provenance
