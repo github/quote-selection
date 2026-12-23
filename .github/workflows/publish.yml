@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   publish-npm:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
@@ -24,4 +24,7 @@ jobs:
       - run: npm version ${TAG_NAME} --git-tag-version=false
         env:
           TAG_NAME: ${{ github.event.release.tag_name }}
+      - run: npm run build
+      - name: Verify package contents
+        run: npm pack --dry-run --json | jq -e '[.[0].files[].path] | index("dist/umd/index.js")'
       - run: npm --ignore-scripts publish --provenance
