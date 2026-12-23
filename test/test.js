@@ -185,6 +185,24 @@ describe('quote-selection', function () {
       expect(textarea.value).toMatch(/^> @links and :emoji: are preserved\./m)
     })
 
+    it('keeps top-level list markers out of indented code blocks', function () {
+      const body = document.getElementById('comment-body')
+      // eslint-disable-next-line github/no-inner-html
+      body.innerHTML = `
+        <p>Lists</p>
+        <ul><li>one</li><li>two</li></ul>
+        <ol><li>three</li><li>four</li></ol>
+      `
+
+      const quote = new MarkdownQuote()
+      quote.select(body)
+      const textarea = document.querySelector('textarea')
+      quote.insert(textarea)
+
+      const lines = textarea.value.split('\n').filter(line => line.trim() && line.trim() !== '>')
+      expect(lines).toEqual(['> Lists', '> * one', '> * two', '> 1. three', '> 2. four'])
+    })
+
     it('preserves list order', function () {
       // eslint-disable-next-line github/no-inner-html
       document.getElementById('comment-body').innerHTML = `
